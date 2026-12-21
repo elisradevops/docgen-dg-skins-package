@@ -601,10 +601,12 @@ export default class Skins {
                   }
                 }
 
-                if (testcase.testCaseLinkedMom) {
-                  if (testcase.testCaseLinkedMom.length > 0) {
+                // legacy Linked MOM name — keep until every deployment runs the Related Items versions
+                const testCaseRelatedItems = testcase.testCaseRelatedItems ?? testcase.testCaseLinkedMom;
+                if (testCaseRelatedItems) {
+                  if (testCaseRelatedItems.length > 0) {
                     let testDescriptionTitleParagraph = new JSONParagraph(
-                      { name: 'Title', value: 'Linked Mom:' },
+                      { name: 'Title', value: 'Related Items:' },
                       DescriptionandProcedureStyle,
                       testcase.id || 0,
                       0
@@ -612,7 +614,7 @@ export default class Skins {
                     testSkin.push(testDescriptionTitleParagraph.getJSONParagraph());
                     //create test steps table
                     let tableSkin = new JSONTable(
-                      testcase.testCaseLinkedMom,
+                      testCaseRelatedItems,
                       headerStyles,
                       styles,
                       headingLvl

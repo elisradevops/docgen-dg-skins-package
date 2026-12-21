@@ -99,7 +99,7 @@ const simpleTestSuites = [
           level: 1,
         },
         testCaseRequirements: [],
-        testCaseLinkedMom: [],
+        testCaseRelatedItems: [],
         testCaseBugs: [],
         testCaseStepsSkinData: [],
         testCaseAttachments: [],
@@ -139,7 +139,7 @@ const complexTestSuites = [
             ],
           },
         ],
-        testCaseLinkedMom: [
+        testCaseRelatedItems: [
           {
             url: 'http://example.com/mom/1',
             level: 0,
@@ -263,7 +263,7 @@ const richTextTestSuites = [
           level: 1,
         },
         testCaseRequirements: [],
-        testCaseLinkedMom: [],
+        testCaseRelatedItems: [],
         testCaseBugs: [],
         testCaseStepsSkinData: [],
         testCaseAttachments: [],
@@ -383,6 +383,33 @@ describe('Generate json skins from testData - tests', () => {
     );
     expect(hasPageBreak).toBe(true);
   });
+  test('generate std skin - legacy testCaseLinkedMom renders the Related Items section', async () => {
+    // Older content-control versions still send the pre-rename field name.
+    // Rendering mutates its input, so each render gets its own deep copy.
+    const clone = (value: any) => JSON.parse(JSON.stringify(value));
+    const legacySuites = clone(complexTestSuites).map((suite: any) => ({
+      ...suite,
+      testCases: suite.testCases.map(({ testCaseRelatedItems, ...tc }: any) => ({
+        ...tc,
+        testCaseLinkedMom: testCaseRelatedItems,
+      })),
+    }));
+    const render = (suites: any) =>
+      new Skins('json', 'C\\docgen\\documents\\181020205911\\test.dotx').addNewContentToDocumentSkin(
+        'system-capabilities',
+        'test-plan',
+        suites,
+        headerStyles,
+        styles,
+        4
+      );
+
+    const legacyResult = await render(legacySuites);
+    const currentResult = await render(clone(complexTestSuites));
+
+    expect(JSON.stringify(legacyResult)).toContain('Related Items:');
+    expect(legacyResult).toEqual(currentResult);
+  });
   test('generate test-std skin alias', async () => {
     let skins = new Skins('json', 'c\\test\\test.dotx');
     const result = await skins.addNewContentToDocumentSkin(
@@ -421,7 +448,7 @@ describe('Generate json skins from testData - tests', () => {
               level: 1,
             },
             testCaseRequirements: [],
-            testCaseLinkedMom: [],
+            testCaseRelatedItems: [],
             testCaseBugs: [],
             testCaseStepsSkinData: [],
             testCaseAttachments: [],
@@ -470,7 +497,7 @@ describe('Generate json skins from testData - tests', () => {
               level: 2,
             },
             testCaseRequirements: [],
-            testCaseLinkedMom: [],
+            testCaseRelatedItems: [],
             testCaseBugs: [],
             testCaseStepsSkinData: [],
             testCaseAttachments: [],
