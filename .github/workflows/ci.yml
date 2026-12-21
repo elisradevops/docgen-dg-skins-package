@@ -4,8 +4,8 @@ on:
   pull_request:
     branches:
       - main
-    paths-ignore:
-      - '.github/**'
+  # No path filter: "🚀 build  and test" is a required check on main, so it must
+  # report on every pull request, including ones that only change .github/.
 
 jobs:
   build_and_test:

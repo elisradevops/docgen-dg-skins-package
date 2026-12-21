@@ -27,6 +27,12 @@ jobs:
           ref: main
           fetch-depth: 0
 
+      # Stop before the version bump when the token is missing or expired.
+      - name: 🔑 check npm token
+        uses: ./.github/actions/check-npm-token
+        with:
+          token: ${{ secrets.NPM_AUTH_TOKEN }}
+
       - name: 🟢 node
         uses: actions/setup-node@v2
         with:
@@ -59,5 +65,8 @@ jobs:
         run: |
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git config user.name "github-actions[bot]"
+          FAILED_VERSION=$(node -p "require('./package.json').version")
           git revert HEAD --no-edit
           git push
+          git tag -d "${FAILED_VERSION}" || true
+          git push origin ":refs/tags/${FAILED_VERSION}" || true
